@@ -51,7 +51,14 @@ export default function FlagBuilder() {
       DISTRACTORS.filter((d) => !target.includes(d)),
     ).slice(0, 4);
     return shuffle([...target, ...distracts]);
-  }, [idx, seed]);
+  }, [item?.code, region, seed]);
+
+  useEffect(() => {
+    setIdx(0);
+    setSlots([]);
+    setOutcome(null);
+    setSession({ correct: 0, xp: 0 });
+  }, [region]);
 
   useEffect(() => {
     touchStreak();

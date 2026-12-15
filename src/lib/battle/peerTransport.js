@@ -191,13 +191,18 @@ export function tryPeerGuestLink(roomCode, timeoutMs = 15000) {
     let peer = null;
     let conn = null;
 
+    const cleanupPeer = () => {
+      clearTimeout(timer);
+      try {
+        conn?.close();
+        peer?.destroy();
+      } catch {}
+    };
+
     const timer = setTimeout(() => {
       if (!settled) {
         settled = true;
-        try {
-          conn?.close();
-          peer?.destroy();
-        } catch {}
+        cleanupPeer();
         reject(new Error("P2P connection timeout"));
       }
     }, timeoutMs);
@@ -260,7 +265,7 @@ export function tryPeerGuestLink(roomCode, timeoutMs = 15000) {
         conn.on("close", () => {
           if (!settled) {
             settled = true;
-            clearTimeout(timer);
+            cleanupPeer();
             reject(new Error("Host closed the connection"));
           } else {
             link.onClose?.();
@@ -269,7 +274,7 @@ export function tryPeerGuestLink(roomCode, timeoutMs = 15000) {
         conn.on("error", (err) => {
           if (!settled) {
             settled = true;
-            clearTimeout(timer);
+            cleanupPeer();
             reject(err);
           } else {
             link.onClose?.();
@@ -278,7 +283,7 @@ export function tryPeerGuestLink(roomCode, timeoutMs = 15000) {
       } catch (err) {
         if (!settled) {
           settled = true;
-          clearTimeout(timer);
+          cleanupPeer();
           reject(err);
         }
       }
@@ -294,11 +299,7 @@ export function tryPeerGuestLink(roomCode, timeoutMs = 15000) {
     peer.on("error", (err) => {
       if (!settled) {
         settled = true;
-        clearTimeout(timer);
-        try {
-          conn?.close();
-          peer?.destroy();
-        } catch {}
+        cleanupPeer();
         reject(err);
       } else if (!conn || !conn.open) {
         // Only treat signaling error as fatal if the direct WebRTC data channel is also closed
