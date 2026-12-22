@@ -2,6 +2,7 @@ import React, {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useState,
   useCallback,
 } from "react";
@@ -35,7 +36,20 @@ function initial() {
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...initial(), ...JSON.parse(raw) };
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const base = initial();
+    return {
+      ...base,
+      ...parsed,
+      flags: parsed.flags && typeof parsed.flags === "object" && !Array.isArray(parsed.flags) ? parsed.flags : base.flags,
+      stats: parsed.stats && typeof parsed.stats === "object" && !Array.isArray(parsed.stats) ? { ...base.stats, ...parsed.stats } : base.stats,
+      leaderboards:
+        parsed.leaderboards && typeof parsed.leaderboards === "object" && !Array.isArray(parsed.leaderboards)
+          ? parsed.leaderboards
+          : base.leaderboards,
+    };
   } catch (e) {}
   return null;
 }
@@ -134,10 +148,13 @@ export function ProgressProvider({ children }) {
 
   const reset = useCallback(() => setState(initial()), []);
 
+  const value = useMemo(
+    () => ({ state, touchStreak, record, recordLeaderboard, reset }),
+    [state, touchStreak, record, recordLeaderboard, reset],
+  );
+
   return (
-    <Ctx.Provider
-      value={{ state, touchStreak, record, recordLeaderboard, reset }}
-    >
+    <Ctx.Provider value={value}>
       {children}
     </Ctx.Provider>
   );

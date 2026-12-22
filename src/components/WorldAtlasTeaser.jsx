@@ -6,7 +6,7 @@ import { ComposableMap, Geographies, Geography } from "react-simple-maps";
 const GEO_URL =
   "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
-export default function WorldAtlasTeaser() {
+export default React.memo(function WorldAtlasTeaser() {
   return (
     <div className="border-2 border-foreground bg-card shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.25)] overflow-hidden">
       {/* Map header bar */}
@@ -67,4 +67,4 @@ export default function WorldAtlasTeaser() {
       </div>
     </div>
   );
-}
+});

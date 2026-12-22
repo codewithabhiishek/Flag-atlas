@@ -28,7 +28,10 @@ export function useElapsedTimer(running = true, resetKey = 0, { pauseOnHidden = 
         startedAtRef.current = Date.now();
         return;
       }
-      setElapsedMs(Date.now() - startedAtRef.current);
+      // Quantize to whole seconds while running so consumers only re-render 1x/s
+      // instead of 4x/s (formatElapsedTime only displays whole seconds).
+      const quantized = Math.floor((Date.now() - startedAtRef.current) / 1000) * 1000;
+      setElapsedMs((prev) => (prev === quantized ? prev : quantized));
     };
     update();
     const interval = window.setInterval(update, 250);

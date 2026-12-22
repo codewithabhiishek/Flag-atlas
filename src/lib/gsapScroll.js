@@ -19,6 +19,7 @@ let lenisInstance = null;
 export function initSmoothScroll() {
   if (typeof window === "undefined") return;
   if (lenisInstance) return lenisInstance;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
   // Initialize Lenis with gentle, responsive easing
   lenisInstance = new Lenis({
@@ -75,11 +76,18 @@ export function useGsapScrollProgress(indicatorRef, routeKey = "") {
         onUpdate: updateProgress,
       });
       let refreshRaf = null;
+      let lastScrollHeight = document.documentElement.scrollHeight;
       const observer = new ResizeObserver(() => {
         if (refreshRaf != null) cancelAnimationFrame(refreshRaf);
         refreshRaf = requestAnimationFrame(() => {
           refreshRaf = null;
-          ScrollTrigger.refresh();
+          const nextHeight = document.documentElement.scrollHeight;
+          if (Math.abs(nextHeight - lastScrollHeight) > 2) {
+            lastScrollHeight = nextHeight;
+            ScrollTrigger.refresh();
+          } else {
+            updateProgress();
+          }
         });
       });
       observer.observe(document.documentElement);

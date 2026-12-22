@@ -271,7 +271,7 @@ export default function Layout() {
                 <button
                   onClick={() => setMobileMenuOpen((o) => !o)}
                   className={cn(
-                    "w-7.5 h-7.5 border-2 border-foreground inline-flex items-center justify-center shadow-[1.5px_1.5px_0px_0px_rgba(0,0,0,1)] transition-colors",
+                    "w-8 h-8 border-2 border-foreground inline-flex items-center justify-center shadow-[1.5px_1.5px_0px_0px_rgba(0,0,0,1)] transition-colors",
                     mobileMenuOpen ? "bg-foreground text-background" : "bg-card text-foreground",
                   )}
                   aria-label="Open navigation menu"

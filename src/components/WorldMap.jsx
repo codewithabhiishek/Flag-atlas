@@ -93,8 +93,7 @@ export default function WorldMap({ flags, onSelectRegion }) {
       rafId = requestAnimationFrame(() => {
         if (!tooltipRef.current) return;
         const pos = getTooltipPosition(e.clientX, e.clientY);
-        tooltipRef.current.style.left = `${pos.left}px`;
-        tooltipRef.current.style.top = `${pos.top}px`;
+        tooltipRef.current.style.transform = `translate3d(${pos.left}px, ${pos.top}px, 0)`;
       });
     };
 
@@ -130,12 +129,6 @@ export default function WorldMap({ flags, onSelectRegion }) {
     const width = available < 640 ? available : Math.min(available, 860);
     return computeWorldMapLayout(width, geoData, padding);
   }, [containerSize?.width, geoData]);
-
-  function fillFor(geo) {
-    const code = codeForGeo(geo);
-    if (!code) return FILL.neutral;
-    return FILL[flagStatus(flags, code)];
-  }
 
   const activeGeo = hoverGeo || tapGeo;
 
@@ -211,7 +204,7 @@ export default function WorldMap({ flags, onSelectRegion }) {
                     <Geography
                       key={geo.rsmKey}
                       geography={geo}
-                      fill={fillFor(geo)}
+                      fill={status ? FILL[status] : FILL.neutral}
                       stroke="hsl(var(--border))"
                       strokeWidth={0.6}
                       style={{
@@ -302,10 +295,11 @@ export default function WorldMap({ flags, onSelectRegion }) {
       {hoverInfo && typeof document !== "undefined" && createPortal(
         <div
           ref={tooltipRef}
-          className="fixed z-[100] pointer-events-none transition-transform duration-75 ease-out"
+          className="fixed left-0 top-0 z-[100] pointer-events-none will-change-transform"
           style={{
-            left: tooltipPosition?.left ?? -9999,
-            top: tooltipPosition?.top ?? -9999,
+            transform: tooltipPosition
+              ? `translate3d(${tooltipPosition.left}px, ${tooltipPosition.top}px, 0)`
+              : "translate3d(-9999px, -9999px, 0)",
             visibility: tooltipPosition ? "visible" : "hidden",
           }}
         >
