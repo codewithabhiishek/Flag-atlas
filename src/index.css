@@ -95,9 +95,12 @@
   }
   body {
     @apply bg-background text-foreground font-body antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
     /* Kill the 300ms tap delay and double-tap-zoom lag on interactive UI. */
     touch-action: manipulation;
+  }
+  button, a {
+    -webkit-tap-highlight-color: transparent;
   }
   h1, h2, h3 {
     @apply font-display;
