@@ -49,7 +49,11 @@ export function sanitizeChatMessage(raw) {
 function makeQuestions(region, rounds) {
   const candidates =
     region === "World" ? COUNTRIES : COUNTRIES.filter((c) => c.region === region);
-  const shuffled = [...candidates].sort(() => Math.random() - 0.5);
+  const shuffled = [...candidates];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
   return shuffled
     .slice(0, Math.min(rounds, candidates.length))
     .map((country) => ({
@@ -621,6 +625,7 @@ export class BattleEngine {
     room.results = [];
     room.matchStartedAt = 0;
     room.matchDurationMs = 0;
+    room.disconnectedPlayers?.clear();
 
     for (const p of room.players.values()) {
       Object.assign(p, {
