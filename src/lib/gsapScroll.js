@@ -57,7 +57,7 @@ export function useGsapScrollProgress(indicatorRef, routeKey = "") {
     if (!indicator || typeof window === "undefined") return;
 
     const ctx = gsap.context(() => {
-      gsap.set(indicator, { scaleX: 0, transformOrigin: "left center" });
+      gsap.set(indicator, { scaleX: 0, opacity: 0, transformOrigin: "left center" });
       const setProgress = gsap.quickTo(indicator, "scaleX", {
         duration: 0.12,
         ease: "power1.out",
@@ -66,7 +66,9 @@ export function useGsapScrollProgress(indicatorRef, routeKey = "") {
         const documentHeight = document.documentElement.scrollHeight;
         const scrollableHeight = Math.max(1, documentHeight - window.innerHeight);
         const scrollTop = window.scrollY || document.documentElement.scrollTop;
-        setProgress(Math.min(1, Math.max(0, scrollTop / scrollableHeight)));
+        const progress = Math.min(1, Math.max(0, scrollTop / scrollableHeight));
+        setProgress(progress);
+        indicator.style.opacity = scrollTop > 0 ? "1" : "0";
       };
       const progressTrigger = ScrollTrigger.create({
         trigger: document.documentElement,

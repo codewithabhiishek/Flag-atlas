@@ -1,4 +1,4 @@
-import React, { useState, lazy, Suspense } from "react";
+import React, { useState, useRef, useEffect, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import {
   Compass,
@@ -18,6 +18,7 @@ import {
   Award,
   BookOpen,
   Lightbulb,
+  Puzzle,
 } from "lucide-react";
 import FlagImage from "@/components/FlagImage";
 import confetti from "canvas-confetti";
@@ -65,7 +66,7 @@ const HOW_IT_WORKS = [
   {
     step: "01",
     title: "Active Recall",
-    desc: "Test flag recognition across 197 sovereign nations. Immediate feedback anchors visual symbols into memory.",
+    desc: "Test flag recognition across 197 countries. Immediate feedback anchors visual symbols into memory.",
     icon: Eye,
   },
   {
@@ -92,7 +93,7 @@ const HOW_IT_WORKS = [
 const MEMORY_PILLARS = [
   {
     value: "197",
-    label: "Sovereign Nations",
+    label: "Countries",
     detail: "Every UN member state and territory mapped and cataloged.",
     icon: Globe2,
   },
@@ -120,13 +121,33 @@ export default function Landing() {
   // Interactive Live Hero Board State
   const [demoIdx, setDemoIdx] = useState(0);
   const [demoChosen, setDemoChosen] = useState(null);
-  const [demoScore, setDemoScore] = useState(140);
+  const [demoSkipped, setDemoSkipped] = useState(false);
+  const [demoScore, setDemoScore] = useState(0);
   const [demoFeedback, setDemoFeedback] = useState(null);
+  const advanceTimerRef = useRef(null);
 
   const currentFlag = DEMO_FLAGS[demoIdx];
+  const isRevealed = demoChosen !== null || demoSkipped;
+
+  const advanceDemoCard = () => {
+    if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+    setDemoIdx((prev) => (prev + 1) % DEMO_FLAGS.length);
+    setDemoChosen(null);
+    setDemoSkipped(false);
+    setDemoFeedback(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    };
+  }, []);
 
   const handleDemoPick = (index) => {
-    if (demoChosen !== null) return;
+    if (isRevealed) return;
     setDemoChosen(index);
     const isCorrect = index === currentFlag.correct;
     if (isCorrect) {
@@ -144,11 +165,19 @@ export default function Landing() {
       setDemoFeedback("INCORRECT");
     }
 
-    setTimeout(() => {
-      setDemoIdx((prev) => (prev + 1) % DEMO_FLAGS.length);
-      setDemoChosen(null);
-      setDemoFeedback(null);
-    }, 1600);
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    advanceTimerRef.current = setTimeout(advanceDemoCard, 2800);
+  };
+
+  const handleDemoSkip = () => {
+    if (isRevealed) {
+      advanceDemoCard();
+      return;
+    }
+    setDemoSkipped(true);
+    setDemoFeedback(`ANSWER: ${currentFlag.name}`);
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    advanceTimerRef.current = setTimeout(advanceDemoCard, 2800);
   };
 
   return (
@@ -179,7 +208,7 @@ export default function Landing() {
               <p className="text-sm sm:text-base md:text-lg text-muted-foreground font-medium leading-relaxed max-w-[56ch] mb-6 sm:mb-7">
                 FlagAtlas turns global geography into an intuitive, systematic
                 trainer. Powered by adaptive spaced repetition, it predicts
-                memory decay and tests flags at the exact moment before you
+                memory decay and tests flags just before you're likely to
                 forget them.
               </p>
 
@@ -195,15 +224,16 @@ export default function Landing() {
 
                 <Link
                   to="/learn"
-                  className="h-10 sm:h-12 px-3 sm:px-6 border-2 border-foreground bg-emerald-500/20 hover:bg-emerald-500/30 text-foreground font-bold text-xs sm:text-sm uppercase tracking-wide shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.25)] hover:-translate-y-0.5 active:translate-y-0 transition-transform inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                  className="h-10 sm:h-12 px-3 sm:px-6 border-2 border-foreground bg-transparent hover:bg-muted text-foreground font-bold text-xs sm:text-sm uppercase tracking-wide hover:-translate-y-0.5 active:translate-y-0 transition-all inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
                 >
-                  <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-800 dark:text-emerald-300 shrink-0" />
-                  <span>Learn First 💡</span>
+                  <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-forest shrink-0" />
+                  <span>Learn First</span>
+                  <Lightbulb className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-forest shrink-0" />
                 </Link>
 
                 <Link
                   to="/battle"
-                  className="col-span-2 sm:col-span-1 h-10 sm:h-12 px-4 sm:px-6 border-2 border-foreground bg-card hover:bg-muted text-foreground font-bold text-xs sm:text-sm uppercase tracking-wide shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)] hover:-translate-y-0.5 active:translate-y-0 transition-transform inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="col-span-2 sm:col-span-1 h-10 sm:h-12 px-4 sm:px-6 border-2 border-foreground bg-transparent hover:bg-muted text-foreground font-bold text-xs sm:text-sm uppercase tracking-wide hover:-translate-y-0.5 active:translate-y-0 transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Swords className="w-4 h-4 text-terra shrink-0" />
                   <span>Play with Friends</span>
@@ -270,7 +300,9 @@ export default function Landing() {
                         className={`absolute inset-0 flex items-center justify-center font-black text-xs sm:text-sm tracking-wider uppercase border-2 ${
                           demoFeedback.includes("CORRECT")
                             ? "bg-emerald-600/95 text-white border-emerald-800"
-                            : "bg-destructive/95 text-white border-destructive"
+                            : demoSkipped
+                              ? "bg-foreground/90 text-background border-foreground"
+                              : "bg-destructive/95 text-white border-destructive"
                         }`}
                       >
                         {demoFeedback}
@@ -287,7 +319,7 @@ export default function Landing() {
                       {currentFlag.options.map((opt, i) => {
                         let btnStyle =
                           "border-foreground bg-card hover:bg-muted text-foreground";
-                        if (demoChosen !== null) {
+                        if (isRevealed) {
                           if (i === currentFlag.correct) {
                             btnStyle =
                               "border-emerald-600 bg-emerald-500 text-white font-black";
@@ -302,7 +334,7 @@ export default function Landing() {
                         return (
                           <button
                             key={opt}
-                            disabled={demoChosen !== null}
+                            disabled={isRevealed}
                             onClick={() => handleDemoPick(i)}
                             className={`h-8 sm:h-9 px-2.5 border-2 font-bold text-xs uppercase tracking-tight text-left flex items-center justify-between transition-transform active:scale-95 shadow-[1.5px_1.5px_0px_0px_rgba(0,0,0,1)] dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.15)] ${btnStyle}`}
                           >
@@ -320,19 +352,19 @@ export default function Landing() {
                   <div className="pt-2 border-t border-foreground/15 flex items-center justify-between text-xs text-muted-foreground font-semibold">
                     <span>
                       Capital:{" "}
-                      <strong className="text-foreground">
-                        {currentFlag.capital}
-                      </strong>
+                      {isRevealed ? (
+                        <strong className="text-foreground">
+                          {currentFlag.capital}
+                        </strong>
+                      ) : (
+                        <span className="italic">Hidden until answered</span>
+                      )}
                     </span>
                     <button
-                      onClick={() => {
-                        setDemoIdx((prev) => (prev + 1) % DEMO_FLAGS.length);
-                        setDemoChosen(null);
-                        setDemoFeedback(null);
-                      }}
+                      onClick={handleDemoSkip}
                       className="hover:text-foreground text-terra underline text-[11px] font-bold uppercase tracking-wider"
                     >
-                      Skip Flag →
+                      {isRevealed ? "Next Flag →" : "Skip Flag →"}
                     </button>
                   </div>
                 </div>
@@ -375,8 +407,9 @@ export default function Landing() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full pt-1">
                   <div className="p-3.5 border-2 border-foreground bg-background rounded-lg shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.15)]">
-                    <span className="text-sm font-display font-black text-terra block">
-                      💡 Memory Hooks
+                    <span className="text-sm font-display font-black text-terra flex items-center gap-1.5">
+                      <Lightbulb className="w-4 h-4 shrink-0" />
+                      <span>Memory Hooks</span>
                     </span>
                     <span className="text-xs text-muted-foreground mt-1 block">
                       Wild historical stories that make flags stick forever.
@@ -384,8 +417,9 @@ export default function Landing() {
                   </div>
 
                   <div className="p-3.5 border-2 border-foreground bg-background rounded-lg shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.15)]">
-                    <span className="text-sm font-display font-black text-forest block">
-                      🧩 Flag Families
+                    <span className="text-sm font-display font-black text-forest flex items-center gap-1.5">
+                      <Puzzle className="w-4 h-4 shrink-0" />
+                      <span>Flag Families</span>
                     </span>
                     <span className="text-xs text-muted-foreground mt-1 block">
                       Nordic Crosses, Sun emblems, and Pan-African tricolors.
@@ -393,8 +427,9 @@ export default function Landing() {
                   </div>
 
                   <div className="p-3.5 border-2 border-foreground bg-background rounded-lg shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.15)]">
-                    <span className="text-sm font-display font-black text-gold block">
-                      📍 Capital Tricks
+                    <span className="text-sm font-display font-black text-amber-800 dark:text-gold flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 shrink-0" />
+                      <span>Capital Tricks</span>
                     </span>
                     <span className="text-xs text-muted-foreground mt-1 block">
                       Pair countries to capitals with easy mental associations.
@@ -457,18 +492,22 @@ export default function Landing() {
                       The Memory Hook:
                     </strong>
                     <p className="text-foreground leading-relaxed">
-                      "Albania calls itself <em>Shqipëria</em> ('Land of the
-                      Eagles'). That's why it features a fierce 2-headed black
-                      eagle. The eagle soars high over Tirana."
+                      "Albania calls itself <em>Shqipëria</em> — popularly
+                      explained as 'Land of the Eagles'. That's why it features
+                      a fierce 2-headed black eagle. The eagle soars high over
+                      Tirana."
                     </p>
                   </div>
 
-                  <Link
-                    to="/learn"
-                    className="block text-center py-2 border-2 border-foreground bg-foreground text-background font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-opacity"
-                  >
-                    Learn All 197 Country Stories →
-                  </Link>
+                  <div className="text-center pt-1">
+                    <Link
+                      to="/learn"
+                      className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-foreground underline decoration-terra underline-offset-4 hover:text-terra transition-colors"
+                    >
+                      <span>Learn all 197 country stories</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -496,7 +535,7 @@ export default function Landing() {
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-muted-foreground font-medium mt-1.5">
               A 4-stage cognitive cycle converting visual recognition into
-              permanent geographic memory.
+              long-term geographic memory.
             </p>
           </div>
 
@@ -720,7 +759,8 @@ export default function Landing() {
               className="w-full lg:w-auto h-11 sm:h-12 px-5 sm:px-6 border-2 border-foreground bg-emerald-500/20 hover:bg-emerald-500/30 text-foreground font-bold text-xs sm:text-sm uppercase tracking-wide shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.25)] hover:-translate-y-0.5 active:translate-y-0 transition-transform inline-flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <BookOpen className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
-              <span>Learn Lore 💡</span>
+              <span>Learn Lore</span>
+              <Lightbulb className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
             </Link>
 
             <Link

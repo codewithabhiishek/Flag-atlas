@@ -126,7 +126,7 @@ export default function Layout() {
 
                 <Link
                   to="/play"
-                  className="h-9 px-4 sm:px-5 inline-flex items-center gap-1.5 border-2 border-foreground bg-terra hover:bg-terra/90 text-white text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:-translate-y-0.5 active:translate-y-0 transition-all shrink-0"
+                  className="h-9 px-4 sm:px-5 inline-flex items-center gap-1.5 border-2 border-foreground bg-transparent hover:bg-muted text-foreground text-xs font-bold uppercase tracking-wider transition-all shrink-0"
                 >
                   <span>Play Now</span>
                   <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
@@ -147,7 +147,7 @@ export default function Layout() {
 
                 <Link
                   to="/play"
-                  className="h-8 px-2.5 sm:px-3 border-2 border-foreground bg-terra text-white inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider shadow-[1.5px_1.5px_0px_0px_rgba(0,0,0,1)] shrink-0"
+                  className="h-8 px-2.5 sm:px-3 border-2 border-foreground bg-transparent hover:bg-muted text-foreground inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider transition-colors shrink-0"
                 >
                   <span>Play</span>
                   <ArrowRight className="w-3 h-3 ml-0.5" />
@@ -413,15 +413,15 @@ export default function Layout() {
           )}
         </AnimatePresence>
 
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-1.5" aria-hidden="true">
-          <div className="h-1.5 sm:h-2 border-2 border-foreground bg-background overflow-hidden relative">
-            <div
-              ref={scrollProgressRef}
-              className="h-full w-full bg-forest relative overflow-hidden"
-            >
-              <div className="absolute inset-0 shimmer-progress" />
-            </div>
-          </div>
+        <div
+          className="absolute bottom-[-2px] left-0 right-0 h-[3px] pointer-events-none overflow-hidden"
+          aria-hidden="true"
+        >
+          <div
+            ref={scrollProgressRef}
+            className="h-full w-full bg-forest"
+            style={{ transform: "scaleX(0)", transformOrigin: "left center", opacity: 0 }}
+          />
         </div>
       </header>
       <main className="flex-1">

@@ -65,7 +65,7 @@ export const FLAG_FAMILIES = [
 export const COUNTRY_FACTS = {
   // Europe
   al: {
-    hook: "Albania calls itself 'Shqipëria' — meaning 'Land of the Eagles'. That is why its flag features a fierce black double-headed eagle on bright red.",
+    hook: "Albania calls itself 'Shqipëria' — popularly explained as 'Land of the Eagles'. That is why its flag features a fierce black double-headed eagle on bright red.",
     symbolism: "The red field honors the bravery and blood of national hero Skanderbeg, who defended against the Ottoman Empire in the 15th century.",
     capitalHook: "Capital: Tirana. Remember: The Albanian eagle soars high over Tirana.",
   },

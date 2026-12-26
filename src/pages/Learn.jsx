@@ -646,8 +646,9 @@ function InteractiveRecallQuiz({
         {/* Right: Clue + Symmetric 2x2 Options */}
         <div className="space-y-4 min-w-0">
           <div className="border-2 border-foreground/20 bg-background/70 px-3.5 py-2.5 rounded-lg text-left">
-            <p className="text-[10px] font-black uppercase tracking-wider text-terra mb-0.5">
-              💡 Memory Clue
+            <p className="text-[10px] font-black uppercase tracking-wider text-terra mb-0.5 flex items-center gap-1">
+              <Lightbulb className="w-3 h-3 shrink-0" />
+              <span>Memory Clue</span>
             </p>
             <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed m-0">
               {maskClue(fact.hook)}
