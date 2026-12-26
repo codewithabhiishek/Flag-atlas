@@ -174,7 +174,7 @@ export default function Battle() {
       setTimeLeftMs(remaining);
     };
     updateCountdown();
-    const interval = setInterval(updateCountdown, 60);
+    const interval = setInterval(updateCountdown, 100);
     return () => clearInterval(interval);
   }, [status, roundPhase, currentRound, roundDurationMs]);
 
@@ -1375,6 +1375,7 @@ export default function Battle() {
   // ---- Playing View: Synchronized Round Quiz ----
   const answeredCount = players.filter((p) => p.hasAnswered).length;
   const isReveal = roundPhase === "reveal";
+  const alreadyAnswered = picked !== null || Boolean(me?.hasAnswered);
   const timerPercent = Math.max(
     0,
     Math.min(100, (timeLeftMs / roundDurationMs) * 100),
@@ -1479,21 +1480,21 @@ export default function Battle() {
                   )}
                 >
                   {isReveal
-                    ? "Next flag in 2s"
+                    ? "Next flag in 2.5s"
                     : `${(timeLeftMs / 1000).toFixed(1)}s`}
                 </span>
               </div>
               <div className="h-2.5 w-full border-2 border-foreground bg-muted overflow-hidden">
                 <div
                   className={cn(
-                    "h-full transition-all duration-100 ease-linear",
+                    "h-full w-full transition-transform duration-100 ease-linear origin-left",
                     isReveal
-                      ? "bg-forest w-full"
+                      ? "bg-forest"
                       : timerPercent < 25
                         ? "bg-destructive"
                         : "bg-terra",
                   )}
-                  style={{ width: isReveal ? "100%" : `${timerPercent}%` }}
+                  style={{ transform: `scaleX(${isReveal ? 1 : timerPercent / 100})` }}
                 />
               </div>
             </div>
@@ -1537,7 +1538,7 @@ export default function Battle() {
                     </span>
                   </p>
                   <p className="text-xs text-muted-foreground font-semibold">
-                    {picked ? (
+                    {alreadyAnswered ? (
                       <span className="text-terra font-bold">
                         Answer locked in! Waiting for other players… (
                         {answeredCount}/{players.length})
@@ -1580,7 +1581,7 @@ export default function Battle() {
                   <button
                     key={opt}
                     data-sound="tap"
-                    disabled={isReveal || picked !== null}
+                    disabled={isReveal || alreadyAnswered}
                     onClick={() => answer(opt)}
                     className={cn(
                       "min-h-12 h-auto py-2.5 border-2 border-foreground px-3 text-xs sm:text-sm font-bold uppercase tracking-tight transition-all flex items-center justify-between shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)] disabled:cursor-default text-left gap-2",
